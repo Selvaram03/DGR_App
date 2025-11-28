@@ -12,9 +12,10 @@ Handles formats including:
 from pymongo import MongoClient
 from datetime import datetime
 import traceback
+import os
 
 # ---------------- CONFIG ----------------
-MONGO_URI = "mongodb+srv://selvaram58_db_user:cFhijYBal60CGpAi@dgr-demo.dh1kxon.mongodb.net/"
+MONGO_URI = os.getenv("MONGO_URI")
 DB_NAME = "scada_db"
 DATE_FIELD = "timestamp"
 
