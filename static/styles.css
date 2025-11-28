@@ -1,0 +1,472 @@
+/* ============================================================
+   static/styles.css - Full consolidated stylesheet
+   (includes stacked vertical Actions buttons)
+   Overwrite your existing styles.css with this file
+============================================================ */
+
+/* ----------------------
+   THEME VARIABLES
+------------------------*/
+:root{
+  --bg: #0f172a;
+  --card: #0b1220;
+  --muted: #9aa7c1;
+  --accent: #06b6d4;
+  --accent-2: #7c3aed;
+  --accent-3: #10b981;
+  --glass: rgba(255,255,255,0.04);
+  --danger: #ef4444;
+  --soft: #e6eef6;
+  --card-radius: 14px;
+  --pad: 18px;
+  --shadow: 0 8px 24px rgba(2,6,23,0.6);
+  --panel-bg: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  --text: var(--soft);
+  font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* ----------------------
+   RESET / BASE
+------------------------*/
+* { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  margin: 0;
+  background: linear-gradient(180deg,#071028 0%, #071a2b 60%);
+  color: var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* ----------------------
+   TOPBAR
+------------------------*/
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 28px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-bottom:1px solid rgba(255,255,255,0.03);
+  color: var(--soft);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+/* ----------------------
+   LAYOUT
+------------------------*/
+.container{
+  width: 96%;
+  max-width: 1200px;
+  margin: 22px auto;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* make CRM container full-width layout override */
+.crm-container {
+  grid-template-columns: 1fr !important;
+  max-width: 1400px;
+}
+
+/* ----------------------
+   PANELS
+------------------------*/
+.panel{
+  background: var(--panel-bg);
+  border-radius: var(--card-radius);
+  padding: var(--pad);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+/* CRM specific panel variant (full-width, full-height) */
+.crm-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 140px);
+  padding-bottom: 12px;
+  width: 100% !important;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ----------------------
+   FORM ELEMENTS
+------------------------*/
+label {
+  display:block;
+  margin-bottom:12px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+select, input[type="date"], input[type="text"], input[type="number"] {
+  width:100%;
+  padding:10px 12px;
+  border-radius:10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--glass);
+  color: var(--text);
+  outline: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.015);
+  margin-top:6px;
+  font-size: 14px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+select option { background: #0b1220; color: var(--text); }
+
+/* small inline label variant */
+.inline-label { display:flex; gap:8px; align-items:center; }
+
+/* ----------------------
+   BUTTONS
+------------------------*/
+button {
+  display:inline-block;
+  padding:10px 14px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  color:#062225;
+  background: linear-gradient(90deg,var(--accent), var(--accent-2));
+  box-shadow: 0 6px 18px rgba(12, 44, 67, 0.45);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s;
+}
+button.secondary {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  color: var(--soft);
+  border:1px solid rgba(255,255,255,0.03);
+  box-shadow:none;
+}
+button.danger { background: linear-gradient(90deg,var(--danger), #ff7b7b); color:#fff; }
+button:hover { transform: translateY(-2px); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ----------------------
+   KPI CARDS
+------------------------*/
+.kpi-grid {
+  display:flex;
+  gap:18px;
+  align-items: stretch;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.kpi-grid .kpi {
+  flex:1 1 0;
+  min-width: 0;
+  border-radius:12px;
+  padding:18px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));
+  border:1px solid rgba(255,255,255,0.03);
+  box-shadow:0 8px 18px rgba(1,8,12,0.35);
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.kpi-grid .kpi h3 {
+  margin: 0 0 8px 0;
+  font-size:13px;
+  color:var(--muted);
+  font-weight:600;
+}
+.kpi-grid .kpi p {
+  font-size:20px;
+  margin:0;
+  font-weight:600;
+  color:var(--soft);
+}
+
+/* ----------------------
+   TABLE - Wrapper + Core
+------------------------*/
+.table-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.01);
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.table {
+  width: 100%;
+  max-width: 1100px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--text);
+}
+
+/* header */
+.table thead th {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px dashed rgba(255,255,255,0.03);
+  text-align: center;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Date column (first col) left aligned and wider */
+.table thead th:first-child,
+.table tbody td:first-child {
+  width: 36%;
+  text-align: left;
+  padding-left: 18px;
+  white-space: nowrap;
+}
+
+/* remaining numeric columns evenly spaced and right aligned */
+.table thead th:not(:first-child),
+.table tbody td:not(:first-child) {
+  width: 16%;
+  text-align: right;
+  padding-left: 8px;
+  padding-right: 18px;
+  white-space: nowrap;
+}
+
+/* body cells */
+.table tbody td {
+  padding: 12px 10px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  vertical-align: middle;
+}
+.table th, .table td {
+  font-variant-numeric: tabular-nums;
+}
+.table tbody tr:first-child td { padding-top: 18px; }
+.table tbody tr:last-child td { padding-bottom: 18px; }
+
+/* ----------------------
+   TABLE - CRM specific scrollable variant
+------------------------*/
+.table-wrap.table-wrap-fixed {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 280px);
+  padding: 6px;
+  background: rgba(255,255,255,0.01);
+  border-radius: 8px;
+}
+
+/* sticky header inside scrolling wrapper */
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: rgba(11,18,32,0.95);
+  z-index: 2;
+}
+
+/* default action buttons inside table (kept for non-stacked fallbacks) */
+.table button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-left: 6px;
+  margin-right: 6px;
+}
+.table button.secondary {
+  background: rgba(255,255,255,0.03);
+  color: var(--soft);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ------------------------
+   Actions column: stack buttons vertically
+-------------------------*/
+/* Target the last cell in each row (Actions column) and stack buttons vertically */
+.table tbody td:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;                 /* vertical spacing between buttons */
+  align-items: center;      /* center horizontally */
+  justify-content: center;  /* center vertically inside cell */
+  padding: 12px 16px;       /* comfortable padding */
+  min-width: 120px;         /* ensure enough room for buttons */
+}
+
+/* Buttons: consistent size for stacked layout */
+.table tbody td:last-child button {
+  width: 88px;              /* fixed width for uniform look */
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 6px 14px rgba(8,20,30,0.35);
+}
+
+/* Approve (accent) — keep existing gradient but slightly bolder */
+.table tbody td:last-child button.approve {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: #012a28;
+  border: none;
+}
+
+/* Reject (secondary) — subtle outline */
+.table tbody td:last-child button.reject,
+.table tbody td:last-child button.reject.secondary {
+  background: rgba(255,255,255,0.03);
+  color: var(--soft);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: none;
+}
+
+/* Small screens: shrink button width so they fit */
+@media (max-width: 600px) {
+  .table tbody td:last-child {
+    min-width: 80px;
+    gap: 6px;
+  }
+  .table tbody td:last-child button { width: 72px; font-size: 12px; padding: 6px 8px; }
+}
+
+/* ----------------------
+   LOADING OVERLAY / SPINNER
+------------------------*/
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  background: rgba(2,6,23,0.55);
+}
+.loading-overlay.show { display:flex; }
+
+.loading-inner {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  padding:20px 28px;
+  border-radius:12px;
+  background: rgba(0,0,0,0.45);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+
+.spinner {
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:5px solid rgba(255,255,255,0.1);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+  display:inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-label {
+  margin-top: 8px;
+  color: #fff;
+  font-size: 13px;
+  opacity: 0.95;
+}
+
+/* ----------------------
+   FOOTER / HELP / BADGES
+------------------------*/
+.footer-note { margin-top:12px; font-size:12px; color:var(--muted); }
+.help { font-size:12px; color:var(--muted); margin-top:8px; }
+
+.badge {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  background: rgba(255,255,255,0.03);
+  color:var(--soft);
+  border:1px solid rgba(255,255,255,0.02);
+}
+
+/* ----------------------
+   CRM CONTENT AREA
+------------------------*/
+.crm-content {
+  flex: 1 1 auto;
+  overflow: hidden;
+  margin-top: 8px;
+  padding: 6px 0 0 0;
+}
+
+/* ----------------------
+   WEATHER / COMMENTS WRAPPING
+------------------------*/
+/* weather/comments cell: allow wrapping, break long words and show tooltip */
+.table td.wrap {
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-align: left;
+  padding-right: 8px;
+}
+
+/* ensure table uses fixed layout for predictable column widths and wrapping */
+.table {
+  table-layout: fixed;
+  word-break: break-word;
+}
+
+/* ----------------------
+   CUSTOMER SUMMARY CHIPS
+------------------------*/
+.chips {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:6px;
+}
+.chip {
+  background: rgba(255,255,255,0.02);
+  color: var(--soft);
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight:600;
+  cursor: pointer;
+  font-size:13px;
+}
+.chip:hover { background: rgba(255,255,255,0.03); }
+.chip.active {
+  background: linear-gradient(90deg,var(--accent),var(--accent-2));
+  border: none;
+  color: #012a28;
+  box-shadow: 0 8px 20px rgba(12,44,67,0.35);
+}
+
+/* make action buttons visually separated (fallback) */
+.table td button.approve { margin-left: 0.25rem; margin-right: 0.5rem; }
+.table td button.reject { margin-left: 0.25rem; margin-right: 0.25rem; }
+
+/* ----------------------
+   SMALL SCREEN TWEAKS
+------------------------*/
+@media (max-width: 900px) {
+  .container { grid-template-columns: 1fr; padding: 14px; }
+  .kpi-grid { flex-wrap: wrap; }
+  .table { min-width: 100%; table-layout: auto; }
+  .table-wrap.table-wrap-fixed { max-height: 50vh; }
+  .table { min-width: 640px; }
+  .crm-panel { min-height: auto; padding-left: 12px; padding-right: 12px; }
+  .table td.wrap { max-width: 320px; }
+}
+
+/* utilities */
+.center { text-align:center; }
+.row { display:flex; gap:10px; align-items:center; }
+.gap { height:12px; }

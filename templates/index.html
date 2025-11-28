@@ -1,0 +1,48 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>DGR Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>DGR Dashboard</h2>
+      <label for="customer">Customer</label>
+      <select id="customer"></select>
+
+      <label for="date">Date</label>
+      <input id="date" type="date" />
+
+      <button id="generateBtn">Generate Report</button>
+      <button id="downloadBtn">Download Excel</button>
+
+      <hr/>
+      <button id="tabReport" class="active">Report</button>
+      <button id="tabLive">Live</button>
+    </aside>
+
+    <main class="main">
+      <section id="reportSection" class="panel">
+        <h3>Report</h3>
+        <div id="kpis" class="kpis">
+          <!-- KPI cards inserted here -->
+        </div>
+        <h4>Inverter-wise table</h4>
+        <div id="tableContainer"></div>
+      </section>
+
+      <section id="liveSection" class="panel hidden">
+        <h3>Live Summary</h3>
+        <div id="liveSummary">Loading...</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

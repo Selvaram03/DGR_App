@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Preview - {{ customer }} DGR ({{ start }} to {{ end }})</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <style>
+    body { padding: 18px; background: linear-gradient(180deg,#071028 0%, #071a2b 60%); color: var(--soft); }
+    .preview-card { max-width: 1100px; margin: 18px auto; padding: 18px; background: rgba(255,255,255,0.02); border-radius: 12px; border:1px solid rgba(255,255,255,0.03); }
+    .preview-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+    .small { font-size:13px; color:var(--muted); }
+    .table { width:100%; border-collapse:collapse; }
+    .table th, .table td { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.03); }
+    .table thead th { background: rgba(11,18,32,0.9); position: sticky; top:0; z-index:2; }
+  </style>
+</head>
+<body>
+  <div class="preview-card">
+    <div class="preview-header">
+      <div>
+        <div style="font-weight:700;font-size:18px">{{ customer }} — DGR Preview</div>
+        <div class="small">Period: {{ start }} to {{ end }}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="small">AC (MW)</div>
+        <div style="font-weight:700">{{ ac }}</div>
+        <div style="height:8px"></div>
+        <div class="small">DC (MW)</div>
+        <div style="font-weight:700">{{ dc }}</div>
+      </div>
+    </div>
+
+    <div style="overflow:auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th><th style="text-align:right">Daily (kWh)</th><th style="text-align:right">MTD</th><th style="text-align:right">YTD</th><th style="text-align:right">PLF %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if rows %}
+            {% for r in rows %}
+              <tr>
+                <td>{{ r.date }}</td>
+                <td style="text-align:right">{{ r.daily }}</td>
+                <td style="text-align:right">{{ r.mtd }}</td>
+                <td style="text-align:right">{{ r.ytd }}</td>
+                <td style="text-align:right">{{ r.plf if r.plf is not none else "-" }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="5" style="text-align:center;color:var(--muted)">No data</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>

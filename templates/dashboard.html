@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>DGR Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body data-role="{{ role }}">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px">
+      <img src="/static/enrich_logo.svg" alt="logo" style="height:34px;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6))" />
+      <div style="font-weight:700;font-size:16px;color:var(--soft)">DGR Generation Dashboard</div>
+      <div style="margin-left:12px" class="badge">Role: {{ role }}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      {% if role in ['crm','admin'] %}
+      <span id="pendingBadge"
+            class="badge"
+            style="display:none;border-color:rgba(248,113,113,0.5);background:rgba(248,113,113,0.1);">
+        Pending OM: <span id="pendingCount">0</span>
+      </span>
+      {% endif %}
+      <div style="font-size:13px;color:var(--muted)">Welcome, {{ session.user or 'User' }}</div>
+      <a href="/logout" style="text-decoration:none"><button class="secondary">Logout</button></a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="panel">
+      <h3 style="margin-top:0;color:var(--soft)">Controls</h3>
+
+      <label>Customer
+        <select id="customer">
+          {% if role == 'admin' %}
+          <option value="__ALL__">All Plants (Admin)</option>
+          {% endif %}
+          {% for c in customers %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div style="display:flex;gap:10px">
+        <label style="flex:1">Start Date
+          <!-- DGR day-1: default yesterday -->
+          <input id="start" type="date" value="{{ yesterday.isoformat() }}" />
+        </label>
+        <label style="flex:1">End Date
+          <input id="end" type="date" value="{{ yesterday.isoformat() }}" />
+        </label>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <button id="fetch">Fetch KPIs</button>
+        {% if role in ['crm','admin'] %}
+        <button id="download" class="secondary">Download Excel</button>
+        <button id="downloadPdf" class="secondary">Download PDF</button>
+        {% endif %}
+        {% if role in ['om','admin'] %}
+        <a href="/om"><button class="secondary" type="button">OM Input</button></a>
+        {% endif %}
+      </div>
+
+      <div class="gap"></div>
+      <div class="help">For CRM, the red badge shows how many OM entries are waiting for approval.</div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0;color:var(--soft)">KPI Summary</h3>
+
+      <div class="kpi-grid" id="summaryKPIs">
+        <div class="kpi">
+          <h3>Daily Generation <span style="font-size:12px;color:var(--muted)"> (kWh/day)</span></h3>
+          <p id="kpi-daily">—</p>
+        </div>
+        <div class="kpi">
+          <h3>PLF % <span style="font-size:12px;color:var(--muted)">(last day)</span></h3>
+          <p id="kpi-plf">—</p>
+        </div>
+        <div class="kpi">
+          <h3>MTD Generation <span style="font-size:12px;color:var(--muted)">(kWh)</span></h3>
+          <p id="kpi-mtd">—</p>
+        </div>
+        <div class="kpi">
+          <h3>Irradiation <span style="font-size:12px;color:var(--muted)">(kWh/m² avg)</span></h3>
+          <p id="kpi-irr">—</p>
+        </div>
+      </div>
+
+      <!-- NEW: AC / DC capacity cards -->
+      <div class="kpi-grid" style="margin-bottom:12px;">
+        <div class="kpi">
+          <h3>AC Capacity <span style="font-size:12px;color:var(--muted)">(MW)</span></h3>
+          <p id="acValue">—</p>
+        </div>
+        <div class="kpi">
+          <h3>DC Capacity <span style="font-size:12px;color:var(--muted)">(MW)</span></h3>
+          <p id="dcValue">—</p>
+        </div>
+        <div class="kpi" style="display:flex;align-items:center;justify-content:center;">
+          <button id="previewExcel" class="secondary" style="display:none;padding:8px 12px;">Preview Excel</button>
+        </div>
+      </div>
+
+      <div id="kpisArea">
+        <div style="color:var(--muted)">No data yet. Click <strong>Fetch KPIs</strong>.</div>
+      </div>
+
+      <div class="footer-note">Data sourced from MongoDB. OM inputs are used only after CRM approval.</div>
+    </div>
+  </div>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>

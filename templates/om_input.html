@@ -1,0 +1,210 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>OM Input</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <img src="/static/enrich_logo.svg" alt="logo" style="height:30px;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6))" />
+      <div style="font-weight:700;font-size:16px;color:var(--soft)">OM — Daywise Inputs</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="/" style="text-decoration:none"><button class="secondary">Dashboard</button></a>
+      <a href="/logout" style="text-decoration:none"><button class="secondary">Logout</button></a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="panel" style="grid-column: 1 / -1;">
+      <h3 style="margin-top:0;color:var(--soft)">Record Downtime & Weather</h3>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="flex:1;min-width:260px">
+          <label>Customer
+            <select id="customer">
+              {% for c in customers %}
+              <option value="{{ c }}">{{ c }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label style="margin-top:8px">Date
+            <input id="date" type="date" value="{{ (date.today()).isoformat() }}" />
+          </label>
+
+          <div class="small-grid" style="margin-top:12px">
+            <label>GF (HH:MM)
+              <input id="gf" placeholder="01:30" />
+            </label>
+            <label>FM (HH:MM)
+              <input id="fm" placeholder="00:30" />
+            </label>
+            <label>SM (HH:MM)
+              <input id="sm" placeholder="00:00" />
+            </label>
+            <label>UM (HH:MM)
+              <input id="um" placeholder="00:00" />
+            </label>
+          </div>
+
+          <label style="margin-top:10px">Weather
+            <input id="weather" placeholder="Sunny / Cloudy / Rainy" />
+          </label>
+
+          <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+            <button id="saveBtn">Save</button>
+            <button id="loadBtn" class="secondary">Load if exists</button>
+            <div id="msg" style="margin-left:12px;color:var(--muted)"></div>
+          </div>
+        </div>
+
+        <div style="width: 360px; min-width:260px;">
+          <div class="panel small" style="padding:14px; background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.0));">
+            <h4 style="margin:0 0 8px 0; color:var(--soft)">Customer Capacity</h4>
+            <div style="color:var(--muted); margin-bottom:8px;">
+              <div>AC Capacity: <strong id="capAc">—</strong> MW</div>
+              <div>DC Capacity: <strong id="capDc">—</strong> MW</div>
+            </div>
+
+            <h4 style="margin:12px 0 8px 0; color:var(--soft)">Your Input Status</h4>
+            <div style="color:var(--muted);">
+              <div>Pending: <strong id="statusPending">0</strong></div>
+              <div>Approved: <strong id="statusApproved">0</strong></div>
+            </div>
+
+            <div style="margin-top:14px">
+              <a href="/crm" style="text-decoration:none"><button class="secondary" style="width:100%">View CRM Approvals</button></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <div id="previewMsg" style="color:var(--muted)">CRM must approve entries before they reflect in DGR dashboard.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function(){
+      const saveBtn = document.getElementById("saveBtn");
+      const loadBtn = document.getElementById("loadBtn");
+      const customer = document.getElementById("customer");
+      const dateInput = document.getElementById("date");
+      const gf = document.getElementById("gf");
+      const fm = document.getElementById("fm");
+      const sm = document.getElementById("sm");
+      const um = document.getElementById("um");
+      const weather = document.getElementById("weather");
+      const msg = document.getElementById("msg");
+
+      const capAc = document.getElementById("capAc");
+      const capDc = document.getElementById("capDc");
+      const statusPending = document.getElementById("statusPending");
+      const statusApproved = document.getElementById("statusApproved");
+
+      function showStatusText(status) {
+        if (!status) return "";
+        const upper = status.toUpperCase();
+        if (upper === "PENDING") return "PENDING";
+        if (upper === "APPROVED") return "APPROVED";
+        if (upper === "REJECTED") return "REJECTED";
+        return upper;
+      }
+
+      async function loadCapacityAndCounts() {
+        const c = customer.value;
+        try {
+          const capResp = await fetch("/api/get-capacity?customer=" + encodeURIComponent(c));
+          if (capResp.ok) {
+            const j = await capResp.json();
+            capAc.textContent = (j.ac !== undefined && j.ac !== null) ? j.ac : "—";
+            capDc.textContent = (j.dc !== undefined && j.dc !== null) ? j.dc : "—";
+          } else {
+            capAc.textContent = "—"; capDc.textContent = "—";
+          }
+
+          // fetch pending/approved counts for this OM user & customer
+          const pendingResp = await fetch("/api/list-om-pending?customer=" + encodeURIComponent(c));
+          if (pendingResp.ok) {
+            const j = await pendingResp.json();
+            statusPending.textContent = (Array.isArray(j.rows) ? j.rows.length : 0);
+          } else {
+            statusPending.textContent = 0;
+          }
+
+          // approved count
+          const approvedResp = await fetch("/api/list-om-approved?customer=" + encodeURIComponent(c)).catch(()=>null);
+          if (approvedResp && approvedResp.ok) {
+            const j2 = await approvedResp.json();
+            statusApproved.textContent = (Array.isArray(j2.rows) ? j2.rows.length : 0);
+          } else {
+            statusApproved.textContent = 0;
+          }
+        } catch (e) {
+          capAc.textContent = "—"; capDc.textContent = "—";
+          statusPending.textContent = 0; statusApproved.textContent = 0;
+        }
+      }
+
+      loadBtn.addEventListener("click", async ()=>{
+        msg.textContent = "Loading...";
+        const resp = await fetch("/api/get-om-input", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({customer: customer.value, date: dateInput.value})
+        });
+        const data = await resp.json();
+        if (data.found) {
+          const rec = data.record || {};
+          gf.value = rec.gf_hhmm || "00:00";
+          fm.value = rec.fm_hhmm || "00:00";
+          sm.value = rec.sm_hhmm || "00:00";
+          um.value = rec.um_hhmm || "00:00";
+          weather.value = rec.weather || "";
+          msg.textContent = "Loaded existing record. Status: " + showStatusText(rec.status);
+        } else {
+          msg.textContent = "No record found for this date.";
+        }
+        await loadCapacityAndCounts();
+      });
+
+      saveBtn.addEventListener("click", async ()=>{
+        msg.textContent = "Saving...";
+        const payload = {
+          customer: customer.value,
+          date: dateInput.value,
+          gf: gf.value || "00:00",
+          fm: fm.value || "00:00",
+          sm: sm.value || "00:00",
+          um: um.value || "00:00",
+          weather: weather.value || ""
+        };
+        const resp = await fetch("/api/save-om-input", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (data.ok) {
+          msg.textContent = "Saved successfully. Status: PENDING (waiting for CRM approval).";
+        } else {
+          msg.textContent = "Save failed: " + (data.error || "");
+        }
+        await loadCapacityAndCounts();
+      });
+
+      // initial load
+      loadCapacityAndCounts();
+      customer.addEventListener("change", loadCapacityAndCounts);
+      dateInput.addEventListener("change", ()=>{
+        msg.textContent = "";
+      });
+    });
+  </script>
+</body>
+</html>
