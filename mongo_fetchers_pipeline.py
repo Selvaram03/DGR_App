@@ -12,7 +12,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-MONGO_URI = "mongodb+srv://selvaram58_db_user:cFhijYBal60CGpAi@dgr-demo.dh1kxon.mongodb.net/"
+MONGO_URI = os.getenv("MONGO_URI")
 MONGO_DB = "scada_db"
 
 # Inverter column regex
